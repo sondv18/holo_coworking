@@ -86,7 +86,7 @@ export function getContract(ctx: AppContext, actor: Actor, id: string): Contract
   return {
     ...dto(ctx, c),
     invoices: listInvoices(ctx, actor, { q: '', status: '', kind: '', from: '', to: '', accountId: c.company_id }).filter((i) => i.contractCode === c.code),
-    ledger: ledgerRows(ctx, 'p.contract_id = ?', id),
+    ledger: ledgerRows(ctx, "p.contract_id = ? AND p.kind IN ('deposit_in','deposit_out')", id),
   };
 }
 

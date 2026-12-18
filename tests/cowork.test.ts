@@ -308,7 +308,12 @@ describe('hợp đồng văn phòng', () => {
     expect(g2.skipped[0]!.reason).toMatch(/Đã có hóa đơn/);
     const g3 = await c.ok<{ created: { total: number }[] }>('POST', '/contracts/generate', { period: '2027-01' });
     expect(g3.created[0]!.total).toBe(31_000_000);
-    expect((await c.ok<ContractDto>('GET', `/contracts/${ct.id}`)).depositHeld).toBe(62_000_000);
+    // Thu hóa đơn tháng không làm đổi cọc, sổ cọc chỉ có dòng cọc
+    const inv = await c.ok<{ id: string }[]>('GET', '/invoices?kind=monthly');
+    await c.ok('POST', `/invoices/${inv[0]!.id}/pay`, { clientKey: k(), method: 'transfer', amount: 1_000_000 });
+    const after = await c.ok<ContractDto & { ledger: { kind: string }[] }>('GET', `/contracts/${ct.id}`);
+    expect(after.depositHeld).toBe(62_000_000);
+    expect(after.ledger.map((l) => l.kind)).toEqual(['deposit_in']);
   });
 
   it('BR-H05 thanh lý: giảm tiền thuê vượt ngày kết thúc, bồi thường, cấn trừ cọc, hoàn dư', async () => {
