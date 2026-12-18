@@ -216,7 +216,7 @@ export const EN: Record<string, string> = {
   'Xuất Excel': 'Export Excel',
   'Xác nhận': 'Confirm',
   'Xám than': 'Slate',
-  'giờ': 'time',
+  'giờ': 'hour',
   '{name} là phần mềm tự do theo giấy phép GNU GPL phiên bản 3 hoặc mới hơn: được dùng miễn phí, sao chép, sửa đổi và chia sẻ lại; khi phân phối bản sửa đổi phải công bố mã nguồn theo cùng giấy phép.': '{name} is free software under the GNU GPL version 3 or later: you may use, copy, modify and share it for free; if you distribute a modified version, you must publish its source code under the same license.',
   'Áp dụng ngay và lưu riêng trên máy này; mỗi máy, mỗi người có thể chọn khác nhau.': 'Applies immediately and is saved on this device only; each device and person can choose differently.',
   'Đang bán': 'On sale',
