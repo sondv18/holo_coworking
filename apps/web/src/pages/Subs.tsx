@@ -34,6 +34,7 @@ export default function Subs() {
   return (
     <div className="space-y-3">
       <PageHeader
+        tour="subs-header"
         title={t('Gói thuê')}
         actions={
           can('sub.sell') && (
@@ -43,7 +44,7 @@ export default function Subs() {
           )
         }
       />
-      <div className="flex flex-wrap gap-2">
+      <div data-tour="subs-filter" className="flex flex-wrap gap-2">
         <Input className="w-64" placeholder={t('Tìm mã gói, hội viên, số điện thoại…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="w-48" value={phase} onChange={(e) => setPhase(e.target.value)}>
           <option value="">{t('Mọi trạng thái')}</option>

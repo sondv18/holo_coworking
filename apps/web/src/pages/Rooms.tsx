@@ -20,8 +20,9 @@ export default function Rooms() {
   const [tab, setTab] = useState<'cal' | 'list'>('cal');
   return (
     <div>
-      <PageHeader title={t('Phòng họp')} />
+      <PageHeader tour="rooms-header" title={t('Phòng họp')} />
       <Tabs
+        tour="rooms-tabs"
         value={tab}
         onChange={setTab}
         items={[
@@ -62,7 +63,7 @@ function Calendar() {
     setDraft({ spaceId, day: c.day, from, to: to === '00:00' ? '23:59' : to });
   };
   return (
-    <Card>
+    <Card tour="rooms-calendar">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button size="sm" variant="ghost" onClick={() => setDay(addDays(day, -1))} aria-label={t('Hôm trước')}>
           <ChevronLeft size={16} />

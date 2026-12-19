@@ -8,6 +8,7 @@ import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtVnd } from '../lib/format.ts';
 import { Card, Empty, Loading, PageHeader } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 import { PhaseBadge, RoomStatusBadge, hhmmOf, useTz } from '../components/kit.tsx';
 
 function Tile({ label, value, sub, to }: { label: string; value: string; sub?: string; to?: string }) {
@@ -31,6 +32,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('Tổng quan')} subtitle={fmtDate(d.today)} />
+      <OnboardingChecklist />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label={t('Chỗ linh hoạt đang ngồi')} value={`${d.deskInUse}/${d.deskCapacity}`} sub={pct(d.deskInUse, d.deskCapacity)} to="/desk" />
         <Tile label={t('Chỗ cố định đã thuê')} value={`${d.fixedTaken}/${d.fixedTotal}`} sub={pct(d.fixedTaken, d.fixedTotal)} />

@@ -26,6 +26,7 @@ export default function Desk() {
   return (
     <div className="space-y-4">
       <PageHeader
+        tour="desk-header"
         title={t('Lễ tân')}
         subtitle={t('{n} người đang ngồi', { n: d.inHouse.length })}
         actions={
@@ -36,7 +37,7 @@ export default function Desk() {
           )
         }
       />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+      <div data-tour="desk-zones" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         {d.zones.map((z) => {
           const full = z.inUse >= z.capacity;
           return (
@@ -56,6 +57,7 @@ export default function Desk() {
         })}
       </div>
       <Tabs
+        tour="desk-tabs"
         value={tab}
         onChange={setTab}
         items={[

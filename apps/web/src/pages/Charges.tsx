@@ -45,6 +45,7 @@ export default function Charges() {
   return (
     <div className="space-y-3">
       <PageHeader
+        tour="charges-header"
         title={t('Dịch vụ phát sinh')}
         actions={
           <>

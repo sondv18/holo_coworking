@@ -27,12 +27,13 @@ export default function Reports() {
   return (
     <div className="space-y-4">
       <PageHeader
+        tour="reports-filter"
         title={t('Báo cáo')}
         actions={
           <>
             <Input type="date" className="w-40" value={from} onChange={(e) => setFrom(e.target.value)} />
             <Input type="date" className="w-40" value={to} onChange={(e) => setTo(e.target.value)} />
-            <Button variant="outline" onClick={() => void exportX()}>
+            <Button data-tour="reports-export" variant="outline" onClick={() => void exportX()}>
               <Download size={16} /> {t('Xuất Excel')}
             </Button>
           </>
@@ -42,7 +43,7 @@ export default function Reports() {
         <Loading />
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-3">
-          <Card title={t('Doanh thu')}>
+          <Card tour="reports-revenue" title={t('Doanh thu')}>
             <Info label={t('Tổng phát sinh')}>{fmtVnd(r.revenue.gross)}</Info>
             <Info label={t('Giảm giá')}>−{fmtVnd(r.revenue.discount)}</Info>
             <Info label={t('Điều chỉnh')}>{fmtVnd(r.revenue.adjustments)}</Info>
@@ -59,7 +60,7 @@ export default function Reports() {
             ))}
             <Info label={t('Đã hoàn')}>−{fmtVnd(r.refunds)}</Info>
           </Card>
-          <Card title={t('Công suất')}>
+          <Card tour="reports-capacity" title={t('Công suất')}>
             <Info label={t('Chỗ linh hoạt')}>
               {r.desk.pct}% · {t('{n} lượt', { n: r.desk.visits })}
             </Info>

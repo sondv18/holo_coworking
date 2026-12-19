@@ -20,8 +20,9 @@ export default function Invoices() {
   const [accountId, setAccountId] = useState('');
   return (
     <div>
-      <PageHeader title={t('Hóa đơn & công nợ')} />
+      <PageHeader tour="invoices-header" title={t('Hóa đơn & công nợ')} />
       <Tabs
+        tour="invoices-tabs"
         value={tab}
         onChange={setTab}
         items={[
@@ -55,7 +56,7 @@ function InvoiceList({ accountId, clearAccount }: { accountId: string; clearAcco
   const total = (list.data ?? []).reduce((s, r) => s + r.balance, 0);
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-tour="invoices-filter" className="flex flex-wrap items-center gap-2">
         <Input className="w-56" placeholder={t('Tìm mã, tên tài khoản…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="w-44" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">{t('Mọi trạng thái')}</option>

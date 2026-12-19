@@ -16,8 +16,9 @@ export default function Members() {
   const [tab, setTab] = useState<'member' | 'company'>('member');
   return (
     <div>
-      <PageHeader title={t('Hội viên & công ty')} />
+      <PageHeader tour="members-header" title={t('Hội viên & công ty')} />
       <Tabs
+        tour="members-tabs"
         value={tab}
         onChange={setTab}
         items={[

@@ -29,6 +29,7 @@ export default function Contracts() {
   return (
     <div className="space-y-3">
       <PageHeader
+        tour="contracts-header"
         title={t('Hợp đồng văn phòng')}
         actions={
           <>

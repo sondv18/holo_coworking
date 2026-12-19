@@ -733,4 +733,7 @@ export const EN: Record<string, string> = {
   'Ra': 'Out',
   'Email': 'Email',
   '{n} trang in': '{n} print pages',
+
+  // Module Hướng dẫn
+  'Hướng dẫn': 'Guide',
 };

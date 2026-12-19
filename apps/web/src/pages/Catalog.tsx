@@ -46,8 +46,8 @@ export default function Catalog() {
   ];
   return (
     <div>
-      <PageHeader title={t('Không gian & gói')} />
-      <Tabs value={tab} onChange={setTab} items={items} />
+      <PageHeader tour="catalog-header" title={t('Không gian & gói')} />
+      <Tabs tour="catalog-tabs" value={tab} onChange={setTab} items={items} />
       {tab === 'spaces' && <Spaces />}
       {tab === 'plans' && <Plans />}
       {tab === 'services' && <Services />}
