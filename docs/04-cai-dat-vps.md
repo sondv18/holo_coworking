@@ -44,7 +44,7 @@ Mở `https://<tên miền>`, nhập mã khởi tạo, tạo tài khoản chủ.
 |---|---|
 | `CK_DOMAIN` | Tên miền truy cập |
 | `CK_SECRET` | Khóa mã hóa thông tin nhạy cảm |
-| `CK_VERSION` | `latest`, hoặc ghim phiên bản như `0.1` / `0.1.0` |
+| `CK_VERSION` | `latest`, hoặc ghim phiên bản như `0.1` / `0.1.1` |
 | `CK_BACKUP_KEEP` | Số bản sao lưu hằng ngày giữ lại (mặc định 14) |
 
 Sửa xong chạy `docker compose up -d` để áp dụng.
