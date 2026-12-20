@@ -84,7 +84,7 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\CoworkingHoloAI"
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (phiếu, thợ, khách hàng) và các bản sao lưu trong $LOCALAPPDATA\CoworkingHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (chỗ ngồi, hội viên, hóa đơn) và các bản sao lưu trong $LOCALAPPDATA\CoworkingHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
     RMDir /r "$LOCALAPPDATA\CoworkingHoloAI"
   keep:
 SectionEnd
