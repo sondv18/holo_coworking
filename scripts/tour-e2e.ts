@@ -4,7 +4,8 @@
 //  2) Chạy thật từng tour qua giao diện (trang Hướng dẫn > Xem, bấm Tiếp tới hết) và chụp ảnh từng bước.
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
-// Chạy trên máy tính (1366x800) và điện thoại (390x844). Chỉ đọc, không ghi gì vào dữ liệu.
+// Chạy trên máy tính (1366x800) và điện thoại (390x844), Edge --lang=vi-VN, múi giờ Asia/Ho_Chi_Minh.
+//  Bấm ❓ ở màn giữa khi API dữ liệu bị làm chậm 1,5 giây; tổng "Bước x/y" của mỗi màn không được đổi. Chỉ đọc, không ghi gì vào dữ liệu.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   CK_E2E_URL=http://127.0.0.1:47918 CK_E2E_USER=chu CK_E2E_PASS=... \
@@ -12,7 +13,7 @@
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, segmentForRoute, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -32,14 +33,17 @@ const VIEWPORTS = [
   { name: 'mobile', desktop: false, opts: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
 ];
 
+/** API dữ liệu của các màn có bước tùy chọn: làm chậm khi chạy "Từ màn này đến hết". */
+const SLOW_API = /\/api\/v1\/(calendar|reports|desk|invoices|subs|members|contracts|charges|shifts|shop)(\?|$|\/)/;
+
 const errors: string[] = [];
 const warn: string[] = [];
 const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.CK_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -176,6 +180,7 @@ const isNextScreen = (t: string) => /^(Tiếp|Next): .+ →$/.test(t);
 async function driveJourney(page: Page, label: string, tag: string, expected: string[], total = expected.length): Promise<string[]> {
   const visited: string[] = [];
   let shot = 0;
+  const totals = new Map<string, string>();
   for (let n = 0; n < 80; n++) {
     const p = await readPop(page);
     if (!p) {
@@ -192,6 +197,12 @@ async function driveJourney(page: Page, label: string, tag: string, expected: st
     }
     const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (m && Number(m[1]) > Number(m[2])) errors.push(`[${label}] ${tag}: bộ đếm sai "${p.progress}"`);
+    // tổng số bước của một màn không được đổi giữa chừng (vd. khi dữ liệu về muộn hoặc mở bản ghi)
+    if (m) {
+      const first = totals.get(p.tour);
+      if (first === undefined) totals.set(p.tour, m[2]!);
+      else if (first !== m[2]) errors.push(`[${label}] ${tag}: tổng bước màn ${p.tour} đổi ${first} → ${m[2]} ("${p.progress}")`);
+    }
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
       break;
@@ -254,6 +265,12 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
 
   // 3) ❓ ở màn giữa > "Từ màn này đến hết"
   const mid = segs[Math.min(ids.length - 1, Math.max(1, Math.floor(ids.length / 2)))]!;
+  // Dữ liệu màn tải chậm (máy yếu, mạng LAN): bước tùy chọn chưa vẽ lúc bấm ❓ không được làm lệch bộ đếm / nút "Xong"
+  const slow = async (route: Route) => {
+    if (route.request().method() === 'GET') await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  await page.route(SLOW_API, slow);
   await page.goto(BASE + (mid.routes?.[0] ?? '/dashboard'));
   const help = page.locator('[data-tour="onb-help"]:visible').first();
   await help.waitFor({ state: 'visible', timeout: 8000 }).catch(() => errors.push(`[${label}] không thấy nút ❓ trên ${mid.routes?.[0]}`));
@@ -267,6 +284,7 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     const from = Math.max(0, segmentForRoute(segs, mid.routes?.[0] ?? '/dashboard'));
     await driveJourney(page, label, `tu-man-${mid.id}`, ids.slice(from), ids.length);
   }
+  await page.unroute(SLOW_API, slow);
 }
 
 const browser = await launch();
@@ -274,7 +292,7 @@ try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, 'main', me.id);
       const page = await ctx.newPage();

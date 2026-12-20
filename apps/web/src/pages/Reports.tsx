@@ -39,77 +39,96 @@ export default function Reports() {
           </>
         }
       />
-      {!r ? (
-        <Loading />
-      ) : (
-        <div className="grid items-start gap-4 xl:grid-cols-3">
-          <Card tour="reports-revenue" title={t('Doanh thu')}>
-            <Info label={t('Tổng phát sinh')}>{fmtVnd(r.revenue.gross)}</Info>
-            <Info label={t('Giảm giá')}>−{fmtVnd(r.revenue.discount)}</Info>
-            <Info label={t('Điều chỉnh')}>{fmtVnd(r.revenue.adjustments)}</Info>
-            <Info label={t('Doanh thu thuần')}>
-              <b>{fmtVnd(r.revenue.net)}</b>
-            </Info>
-            <Info label={t('Gói đã bán')}>{r.subsSold}</Info>
-          </Card>
-          <Card title={t('Tiền thu')}>
-            {PAY_METHODS.map((m) => (
-              <Info key={m} label={t(PAY_METHOD_LABELS[m])}>
-                {fmtVnd(r.collected[m])}
+      {/* Ba thẻ đầu luôn có (cả khi đang tải) để bước Hướng dẫn chỉ vào được ngay từ lúc vào màn */}
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        <Card tour="reports-revenue" title={t('Doanh thu')}>
+          {!r ? (
+            <Loading />
+          ) : (
+            <>
+              <Info label={t('Tổng phát sinh')}>{fmtVnd(r.revenue.gross)}</Info>
+              <Info label={t('Giảm giá')}>−{fmtVnd(r.revenue.discount)}</Info>
+              <Info label={t('Điều chỉnh')}>{fmtVnd(r.revenue.adjustments)}</Info>
+              <Info label={t('Doanh thu thuần')}>
+                <b>{fmtVnd(r.revenue.net)}</b>
               </Info>
-            ))}
-            <Info label={t('Đã hoàn')}>−{fmtVnd(r.refunds)}</Info>
-          </Card>
-          <Card tour="reports-capacity" title={t('Công suất')}>
-            <Info label={t('Chỗ linh hoạt')}>
-              {r.desk.pct}% · {t('{n} lượt', { n: r.desk.visits })}
-            </Info>
-            <Info label={t('Thời gian ngồi trung bình')}>{t('{m} phút', { m: r.desk.avgMinutes })}</Info>
-            <Info label={t('Văn phòng lấp đầy')}>
-              {r.offices.occupied}/{r.offices.total} · {r.offices.pct}%
-            </Info>
-            <Info label={t('Tỷ lệ gia hạn')}>
-              {r.renewal.renewed}/{r.renewal.ended} · {r.renewal.pct}%
-            </Info>
-          </Card>
-          <Card title={t('Theo loại khoản')}>
-            {r.byKind.map((k) => (
-              <Info key={k.kind} label={t(CHARGE_KIND_LABELS[k.kind])}>
-                {fmtVnd(k.amount)}
-              </Info>
-            ))}
-          </Card>
-          <Card title={t('Theo không gian')}>
-            {r.bySpace.map((s) => (
-              <Info key={s.spaceId || 'none'} label={`${s.spaceName || t('Không gắn không gian')}${s.kind ? ` · ${t(SPACE_KIND_LABELS[s.kind])}` : ''}`}>
-                {fmtVnd(s.amount)}
-              </Info>
-            ))}
-          </Card>
-          <Card title={t('Đối soát sử dụng gói')}>
-            {r.usage.map((u) => (
-              <Info key={u.kind} label={t(BALANCE_LABELS[u.kind])}>
-                {fmtNum(u.used)}
-                {u.restored ? ` (${t('hoàn')} ${fmtNum(u.restored)})` : ''}
-              </Info>
-            ))}
-          </Card>
-          <div className="xl:col-span-3">
-            <Table head={[t('Phòng họp'), t('Lượt đặt'), t('Giờ đã đặt'), t('Công suất'), t('Hủy'), t('Không đến')]}>
-              {r.rooms.map((m) => (
-                <tr key={m.spaceId}>
-                  <Td className="font-medium">{m.name}</Td>
-                  <Td>{m.bookings}</Td>
-                  <Td className="tabular-nums">{fmtNum(Math.round((m.bookedMinutes / 60) * 10) / 10)}</Td>
-                  <Td className="tabular-nums">{m.pct}%</Td>
-                  <Td>{m.cancelled}</Td>
-                  <Td>{m.noShow}</Td>
-                </tr>
+              <Info label={t('Gói đã bán')}>{r.subsSold}</Info>
+            </>
+          )}
+        </Card>
+        <Card title={t('Tiền thu')}>
+          {!r ? (
+            <Loading />
+          ) : (
+            <>
+              {PAY_METHODS.map((m) => (
+                <Info key={m} label={t(PAY_METHOD_LABELS[m])}>
+                  {fmtVnd(r.collected[m])}
+                </Info>
               ))}
-            </Table>
-          </div>
-        </div>
-      )}
+              <Info label={t('Đã hoàn')}>−{fmtVnd(r.refunds)}</Info>
+            </>
+          )}
+        </Card>
+        <Card tour="reports-capacity" title={t('Công suất')}>
+          {!r ? (
+            <Loading />
+          ) : (
+            <>
+              <Info label={t('Chỗ linh hoạt')}>
+                {r.desk.pct}% · {t('{n} lượt', { n: r.desk.visits })}
+              </Info>
+              <Info label={t('Thời gian ngồi trung bình')}>{t('{m} phút', { m: r.desk.avgMinutes })}</Info>
+              <Info label={t('Văn phòng lấp đầy')}>
+                {r.offices.occupied}/{r.offices.total} · {r.offices.pct}%
+              </Info>
+              <Info label={t('Tỷ lệ gia hạn')}>
+                {r.renewal.renewed}/{r.renewal.ended} · {r.renewal.pct}%
+              </Info>
+            </>
+          )}
+        </Card>
+        {r && (
+          <>
+            <Card title={t('Theo loại khoản')}>
+              {r.byKind.map((k) => (
+                <Info key={k.kind} label={t(CHARGE_KIND_LABELS[k.kind])}>
+                  {fmtVnd(k.amount)}
+                </Info>
+              ))}
+            </Card>
+            <Card title={t('Theo không gian')}>
+              {r.bySpace.map((s) => (
+                <Info key={s.spaceId || 'none'} label={`${s.spaceName || t('Không gắn không gian')}${s.kind ? ` · ${t(SPACE_KIND_LABELS[s.kind])}` : ''}`}>
+                  {fmtVnd(s.amount)}
+                </Info>
+              ))}
+            </Card>
+            <Card title={t('Đối soát sử dụng gói')}>
+              {r.usage.map((u) => (
+                <Info key={u.kind} label={t(BALANCE_LABELS[u.kind])}>
+                  {fmtNum(u.used)}
+                  {u.restored ? ` (${t('hoàn')} ${fmtNum(u.restored)})` : ''}
+                </Info>
+              ))}
+            </Card>
+            <div className="xl:col-span-3">
+              <Table head={[t('Phòng họp'), t('Lượt đặt'), t('Giờ đã đặt'), t('Công suất'), t('Hủy'), t('Không đến')]}>
+                {r.rooms.map((m) => (
+                  <tr key={m.spaceId}>
+                    <Td className="font-medium">{m.name}</Td>
+                    <Td>{m.bookings}</Td>
+                    <Td className="tabular-nums">{fmtNum(Math.round((m.bookedMinutes / 60) * 10) / 10)}</Td>
+                    <Td className="tabular-nums">{m.pct}%</Td>
+                    <Td>{m.cancelled}</Td>
+                    <Td>{m.noShow}</Td>
+                  </tr>
+                ))}
+              </Table>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

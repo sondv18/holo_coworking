@@ -43,7 +43,13 @@ function Calendar() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   useTick(60_000);
-  if (!q.data) return <Loading />;
+  // Khung lịch (data-tour) có ngay từ lúc vào màn, kể cả khi dữ liệu chưa về (module Hướng dẫn)
+  if (!q.data)
+    return (
+      <Card tour="rooms-calendar">
+        <Loading />
+      </Card>
+    );
   const c = q.data;
   const start = c.openMin;
   const end = c.closeMin > c.openMin ? c.closeMin : c.closeMin + 1440;
