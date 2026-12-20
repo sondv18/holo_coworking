@@ -4,14 +4,14 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
-import { addDays, isRoomActive, minToHHMM, type CalendarDto, type MemberDto, type RoomBookingDto, type RoomQuoteDto } from '@coworking/shared';
+import { addDays, isRoomActive, minToHHMM, type CalendarDto, type CoworkPolicy, type MemberDto, type RoomBookingDto, type RoomQuoteDto } from '@coworking/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtDateTime, fmtVnd, todayIso } from '../lib/format.ts';
 import { serverNow, useTick } from '../lib/clock.ts';
 import { useStableKey } from '../lib/live.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs, Textarea } from '../components/ui.tsx';
+import { Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs, Textarea, TimeInput } from '../components/ui.tsx';
 import { CompanySelect, Info, MemberSelect, ReasonModal, RoomStatusBadge, Table, Td, dayOf, hhmmOf, msOf, useTz } from '../components/kit.tsx';
 
 type Draft = { spaceId: string; day: string; from: string; to: string };
@@ -201,8 +201,15 @@ function QuoteBox({ q, useSub }: { q: RoomQuoteDto | null; useSub: boolean }) {
   );
 }
 
+/** Bước lịch phòng họp theo chính sách (15 / 30 / 60 phút): ô chọn phút chỉ có các mốc hợp lệ. */
+function useSlotMinutes(): number {
+  const q = useQuery({ queryKey: ['policy'], queryFn: () => api.get<CoworkPolicy>('/policy'), staleTime: 60_000 });
+  return q.data?.slotMinutes ?? 15;
+}
+
 function BookModal({ draft, rooms, onClose }: { draft: Draft; rooms: CalendarDto['rooms']; onClose: () => void }) {
   const qc = useQueryClient();
+  const slot = useSlotMinutes();
   const tz = useTz();
   const [key, resetKey] = useStableKey();
   const [f, setF] = useState({ ...draft, who: 'member' as 'member' | 'company' | 'guest', memberId: '', companyId: '', customerName: '', phone: '', attendees: 1, useSubscription: true, note: '' });
@@ -264,10 +271,10 @@ function BookModal({ draft, rooms, onClose }: { draft: Draft; rooms: CalendarDto
           <Input type="date" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} />
         </Field>
         <Field label={t('Từ')}>
-          <Input type="time" step={900} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
+          <TimeInput step={slot} value={f.from} onChange={(v) => setF({ ...f, from: v })} />
         </Field>
         <Field label={t('Đến')}>
-          <Input type="time" step={900} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
+          <TimeInput step={slot} value={f.to} onChange={(v) => setF({ ...f, to: v })} />
         </Field>
         <Field label={t('Người đặt')}>
           <Select value={f.who} onChange={(e) => setF({ ...f, who: e.target.value as typeof f.who })}>
@@ -411,6 +418,7 @@ function BookingModal({ id, rooms, onClose }: { id: string; rooms: CalendarDto['
 
 function RescheduleModal({ b, rooms, onClose, onDone }: { b: RoomBookingDto; rooms: CalendarDto['rooms']; onClose: () => void; onDone: () => void }) {
   const tz = useTz();
+  const slot = useSlotMinutes();
   const extendOnly = b.status === 'checked_in';
   const [f, setF] = useState({ spaceId: b.spaceId, day: dayOf(b.start, tz), from: hhmmOf(b.start, tz), to: hhmmOf(b.end, tz), reason: '' });
   const start = extendOnly ? b.start : msOf(f.day, f.from, tz);
@@ -446,10 +454,10 @@ function RescheduleModal({ b, rooms, onClose, onDone }: { b: RoomBookingDto; roo
           <Input type="date" disabled={extendOnly} value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} />
         </Field>
         <Field label={t('Từ')}>
-          <Input type="time" step={900} disabled={extendOnly} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
+          <TimeInput step={slot} disabled={extendOnly} value={f.from} onChange={(v) => setF({ ...f, from: v })} />
         </Field>
         <Field label={t('Đến')}>
-          <Input type="time" step={900} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
+          <TimeInput step={slot} value={f.to} onChange={(v) => setF({ ...f, to: v })} />
         </Field>
         <Field label={t('Lý do')} className="sm:col-span-2">
           <Input value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} />

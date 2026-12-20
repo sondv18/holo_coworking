@@ -60,6 +60,7 @@ export const EN: Record<string, string> = {
   'Giá': 'Price',
   'Giảm giá': 'Discount',
   'Giờ': 'Time',
+  'Phút': 'Minute',
   'Giờ mở cửa': 'Opening time',
   'Giờ đóng cửa': 'Closing time',
   'Hai mật khẩu không khớp': 'The passwords do not match',

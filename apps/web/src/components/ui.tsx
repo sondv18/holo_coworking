@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { X } from 'lucide-react';
 import { t } from '../lib/i18n.ts';
+import { HOUR_OPTIONS, joinHHMM, minuteOptions, splitHHMM } from '../lib/time24.ts';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -55,6 +56,30 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
     <select className={cx('h-10 px-2', widthOf(className), FIELD, className)} {...rest}>
       {children}
     </select>
+  );
+}
+
+/** Ô chọn giờ 24h (giờ + phút), giá trị "HH:MM". Không dùng <input type="time"> vì có máy hiện kiểu 12 giờ (SA / CH). */
+export function TimeInput({ value, onChange, step = 15, disabled, className }: { value: string; onChange: (v: string) => void; step?: number; disabled?: boolean; className?: string }) {
+  const { h, m } = splitHHMM(value);
+  return (
+    <div className={cx('flex items-center gap-1', widthOf(className), className)}>
+      <select aria-label={t('Giờ')} className={cx('h-10 min-w-0 flex-1 px-2 tabular-nums', FIELD)} disabled={disabled} value={HOUR_OPTIONS[h]} onChange={(e) => onChange(joinHHMM(Number(e.target.value), m))}>
+        {HOUR_OPTIONS.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      <span className="text-slate-500">:</span>
+      <select aria-label={t('Phút')} className={cx('h-10 min-w-0 flex-1 px-2 tabular-nums', FIELD)} disabled={disabled} value={String(m).padStart(2, '0')} onChange={(e) => onChange(joinHHMM(h, Number(e.target.value)))}>
+        {minuteOptions(step, m).map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 

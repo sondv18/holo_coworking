@@ -26,7 +26,7 @@ import { api, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDateTime, fmtVnd, todayIso } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { Badge, Button, Empty, Field, Input, Loading, Modal, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
 import { ReasonModal, Table, Td, msOf, usePlans, useServices, useSpaces, useTz } from '../components/kit.tsx';
 
 type Tab = 'spaces' | 'plans' | 'services' | 'blocks';
@@ -452,13 +452,13 @@ function Blocks() {
               <Input type="date" value={f.fromDay} onChange={(e) => setF({ ...f, fromDay: e.target.value })} />
             </Field>
             <Field label={t('Giờ')}>
-              <Input type="time" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
+              <TimeInput value={f.from} onChange={(v) => setF({ ...f, from: v })} />
             </Field>
             <Field label={t('Đến ngày')}>
               <Input type="date" value={f.toDay} onChange={(e) => setF({ ...f, toDay: e.target.value })} />
             </Field>
             <Field label={t('Giờ')}>
-              <Input type="time" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
+              <TimeInput value={f.to} onChange={(v) => setF({ ...f, to: v })} />
             </Field>
             <Field label={t('Lý do')} className="sm:col-span-2">
               <Input value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} />
