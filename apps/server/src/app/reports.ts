@@ -23,7 +23,7 @@ import {
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { requirePerm } from './perm.ts';
-import { getShop } from './shop.ts';
+import { getShop, shopTime } from './shop.ts';
 import { dayRange, getPolicy, today } from './common.ts';
 import { listDebts, listShifts, totalsOf } from './billing.ts';
 import { listSubs } from './subs.ts';
@@ -225,7 +225,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     tr('Ca thu ngân'),
     `${tr('Ca thu ngân')} ${range}`,
     [tr('Thu ngân'), tr('Mở ca'), tr('Đóng ca'), tr('Tiền đầu ca'), tr('Tiền mặt'), tr('Chuyển khoản'), tr('Thẻ'), tr('Tiền mặt phải có'), tr('Tiền mặt đếm được'), tr('Chênh lệch')],
-    listShifts(ctx, actor, from, to).map((x) => [x.userName, new Date(x.openedAt).toISOString(), x.closedAt ? new Date(x.closedAt).toISOString() : '', x.openingCash, x.byMethod.cash, x.byMethod.transfer, x.byMethod.card, x.expectedCash, x.countedCash ?? '', x.diff ?? '']),
+    listShifts(ctx, actor, from, to).map((x) => [x.userName, shopTime(ctx, x.openedAt), x.closedAt ? shopTime(ctx, x.closedAt) : '', x.openingCash, x.byMethod.cash, x.byMethod.transfer, x.byMethod.card, x.expectedCash, x.countedCash ?? '', x.diff ?? '']),
     [3, 4, 5, 6, 7, 8, 9],
   );
   const [s, e] = dayRange(ctx, from, to);
