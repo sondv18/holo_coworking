@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { minToHHMM, hhmmToMin, type CoworkPolicy, type ShopDto } from '@coworking/shared';
-import { api, errMsg } from '../lib/api.ts';
+import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
-import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
+import { Button, Card, Field, Input, Loading, PageHeader, Select, Switch, Tabs, TimeInput } from '../components/ui.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'shop' | 'policy' | 'data' | 'appearance' | 'account';
@@ -213,6 +213,7 @@ function DataTab() {
           </ul>
         )}
       </Card>
+      <OrdersExcelCard />
       <Card title={t('Dữ liệu mẫu')}>
         <p className="mb-3 text-sm text-slate-500">{t('Dùng thử nhanh: tạo khu chỗ ngồi linh hoạt, 6 chỗ cố định, 3 văn phòng riêng, 3 phòng họp, 6 gói thuê, dịch vụ in ấn / đồ uống / nhận thư, 2 công ty, 8 hội viên, vài lượt check-in, đặt phòng họp và 2 hợp đồng văn phòng.')}</p>
         <Button variant="outline" onClick={() => void run('demo')} loading={busy === 'demo'}>{t('Tạo dữ liệu mẫu')}</Button>
@@ -275,5 +276,63 @@ function PolicyTab() {
         </div>
       </Card>
     </div>
+  );
+}
+
+/** Excel đơn hàng hằng ngày: tùy chọn sao lưu (mặc định bật), danh sách 5 file gần nhất và nút tải về. */
+function OrdersExcelCard() {
+  const qc = useQueryClient();
+  const can = useApp((s) => s.can);
+  const xl = useQuery({
+    queryKey: ['orders-excel'],
+    queryFn: () => api.get<{ enabled: boolean; keep: number; items: { name: string; size: number; createdAt: number }[] }>('/backups/orders-excel'),
+  });
+  const save = async (on: boolean) => {
+    try {
+      await api.put('/backups/orders-excel', { enabled: on });
+      toast(on ? t('Đã bật xuất Excel đơn hàng hằng ngày') : t('Đã tắt xuất Excel đơn hàng hằng ngày'));
+      await qc.invalidateQueries({ queryKey: ['orders-excel'] });
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    }
+  };
+  const keep = xl.data?.keep ?? 5;
+  return (
+    <Card title={t('Excel đơn hàng hằng ngày')}>
+      <div className="space-y-3 text-sm" data-tour="orders-excel">
+        {!xl.data ? (
+          <Loading />
+        ) : can('settings.manage') ? (
+          <div className="flex items-start gap-3">
+            <Switch checked={xl.data.enabled} onChange={(v) => void save(v)} label={t('Xuất Excel danh sách đơn hàng mỗi ngày')} />
+            <div>
+              <div className="font-medium">{t('Xuất Excel danh sách đơn hàng mỗi ngày')}</div>
+              <p className="text-slate-500">
+                {t('Sau mỗi ngày bán, tự lưu file Excel các đơn của ngày đó cạnh bản sao lưu. Giữ {n} bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.', { n: keep })}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div>{xl.data.enabled ? t('Đang bật: tự lưu Excel đơn hàng mỗi ngày, giữ {n} bản gần nhất.', { n: keep }) : t('Đang tắt')}</div>
+        )}
+        {xl.data && xl.data.items.length > 0 ? (
+          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+            {xl.data.items.map((f) => (
+              <li key={f.name} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                <span className="font-mono text-xs">{f.name}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-xs text-slate-500">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+                  <Button size="sm" variant="outline" onClick={() => void download(`/backups/orders-excel/${encodeURIComponent(f.name)}/download`, f.name).catch((e) => toast(errMsg(e), 'error'))}>
+                    {t('Tải về')}
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : xl.data ? (
+          <div className="text-slate-500">{t('Chưa có file nào. File của một ngày được tạo sau khi ngày đó kết thúc (ngày không có đơn thì không tạo file).')}</div>
+        ) : null}
+      </div>
+    </Card>
   );
 }
