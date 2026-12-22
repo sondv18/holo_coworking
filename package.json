@@ -1,6 +1,6 @@
 {
   "name": "holo-coworking",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "description": "HOLO Coworking - quản lý văn phòng chia sẻ: chỗ ngồi linh hoạt và cố định, văn phòng riêng, phòng họp đặt theo giờ, gói thuê ngày/tuần/tháng, hội viên và công ty, hợp đồng và hóa đơn tháng, dịch vụ phát sinh, ca thu ngân; chạy trên máy hoặc trên VPS",
