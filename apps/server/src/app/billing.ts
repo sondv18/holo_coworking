@@ -403,7 +403,7 @@ export function payRow(ctx: AppContext, actor: Actor, invoiceId: string, p: { cl
   const inv = loadInvoice(ctx, invoiceId);
   if (inv.voided) throw conflict('INVOICE_VOID', 'Hóa đơn đã hủy');
   const t = totalsOf(ctx, inv);
-  if (p.amount > t.balance) throw badRequest(`Số tiền vượt số còn nợ (${t.balance}đ)`);
+  if (p.amount > t.balance) throw badRequest(`Số tiền vượt số còn nợ (${t.balance.toLocaleString('vi-VN')}đ)`);
   record(ctx, actor, { clientKey: p.clientKey, kind: 'payment', method: p.method, amount: p.amount, invoiceId, contractId: inv.contract_id, accountType: inv.account_type, accountId: inv.account_id, note: p.note });
 }
 
@@ -419,7 +419,7 @@ export function refundRow(ctx: AppContext, actor: Actor, invoiceId: string, p: {
   if (ctx.db.get('SELECT 1 FROM payments WHERE client_key = ?', p.clientKey)) return;
   const inv = loadInvoice(ctx, invoiceId);
   const t = totalsOf(ctx, inv);
-  if (p.amount > t.paid) throw badRequest(`Số hoàn vượt số đã thu (${t.paid}đ)`);
+  if (p.amount > t.paid) throw badRequest(`Số hoàn vượt số đã thu (${t.paid.toLocaleString('vi-VN')}đ)`);
   record(ctx, actor, { clientKey: p.clientKey, kind: 'refund', method: p.method, amount: p.amount, invoiceId, contractId: inv.contract_id, accountType: inv.account_type, accountId: inv.account_id, note: p.reason });
 }
 
