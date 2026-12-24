@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Printer } from 'lucide-react';
 import { CHARGE_KIND_LABELS, PAY_METHOD_LABELS, type DebtRowDto, type InvoiceDto, type InvoiceKind, type InvoiceRowDto, type ShopDto } from '@coworking/shared';
 import { api, errMsg } from '../lib/api.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { fmtDate, fmtDateTime, fmtVnd } from '../lib/format.ts';
 import { useStableKey } from '../lib/live.ts';
 import { toast, useApp } from '../lib/store.ts';
@@ -219,7 +219,7 @@ function InvoiceModal({ id, onClose }: { id: string; onClose: () => void }) {
                   <Td>
                     <Badge className="mr-1">{t(CHARGE_KIND_LABELS[l.kind])}</Badge>
                     {l.name}
-                    {l.detail && <div className="text-xs text-slate-500">{l.detail}</div>}
+                    {l.detail && <div className="text-xs text-slate-500">{viDates(l.detail)}</div>}
                   </Td>
                   <Td className="tabular-nums">{l.qty}</Td>
                   <Td className="tabular-nums">{fmtVnd(l.unitPrice)}</Td>

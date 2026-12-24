@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Coworking - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.4 /DSRCDIR=..\release\CoworkingHoloAI /DOUTFILE=..\release\CoworkingHoloAI-0.1.4-Setup.exe CoworkingHoloAI.nsi
+; Build: makensis /DVERSION=0.1.5 /DSRCDIR=..\release\CoworkingHoloAI /DOUTFILE=..\release\CoworkingHoloAI-0.1.5-Setup.exe CoworkingHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user

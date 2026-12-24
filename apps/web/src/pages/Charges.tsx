@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, Plus } from 'lucide-react';
 import { CHARGE_KIND_LABELS, type AccountType, type ChargeDto, type InvoiceDto, type ServiceKind } from '@coworking/shared';
 import { api, errMsg } from '../lib/api.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { fmtDateTime, fmtVnd } from '../lib/format.ts';
 import { useStableKey } from '../lib/live.ts';
 import { toast, useApp } from '../lib/store.ts';
@@ -98,7 +98,7 @@ export default function Charges() {
               </Td>
               <Td>
                 {c.name}
-                {c.detail && <div className="text-xs text-slate-500">{c.detail}</div>}
+                {c.detail && <div className="text-xs text-slate-500">{viDates(c.detail)}</div>}
               </Td>
               <Td className="tabular-nums">{c.qty}</Td>
               <Td className="tabular-nums">{c.planQty || ''}</Td>
